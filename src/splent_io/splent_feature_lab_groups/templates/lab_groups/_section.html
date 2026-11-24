@@ -1,0 +1,60 @@
+{# On a workgroup's page: the folders the group shares with its sessions. #}
+<section class="mb-4" id="lab-groups">
+    <h2 class="h5 mb-1">{{ _('Data in the sessions') }}</h2>
+    <p class="text-muted small mb-3">{{ _('Everyone in the group opens a session with these folders in ~/groups, read only. Their bookings go to a machine that has them when there is room.') }}</p>
+    {% if folders %}
+    <ul class="list-group mb-3" style="max-width: 52rem">
+        {% for f in folders %}
+        <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <code>~/groups/{{ f.name }}</code>{% if f.label %} · {{ f.label }}{% endif %}
+                <div class="small text-muted">{{ _('On %(where)s', where=where(f)) }}{% if admin %} · <code>{{ f.path }}</code>{% endif %} · {{ _('read only') }}</div>
+            </div>
+            {% if admin %}
+            <form method="POST" action="{{ url_for('lab_groups.remove_folder', slug=group.slug, folder_id=f.id) }}" class="m-0"
+                  data-confirm-tone="danger" data-confirm-title="{{ _('Stop sharing') }}" data-confirm-button="{{ _('Stop sharing') }}"
+                  data-confirm="{{ _('New sessions of the group will not have ~/groups/%(name)s. The files stay where they are.', name=f.name) }}">
+                {{ action_form.csrf_token }}
+                <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Stop sharing') }}</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% elif admin %}
+    <p class="small mb-3">{{ _('The group shares no folder yet.') }}</p>
+    {% endif %}
+
+    {% if admin %}
+    <details class="mb-2" style="max-width: 52rem"{% if not folders %} open{% endif %}>
+        <summary class="small fw-semibold mb-2">{{ _('Share a folder') }}</summary>
+        <form method="POST" action="{{ url_for('lab_groups.add_folder', slug=group.slug) }}" class="row g-2 align-items-end">
+            {{ action_form.csrf_token }}
+            <div class="col-sm-6">
+                <label class="form-label fw-semibold small" for="lg-path">{{ _('Path on the machines') }}</label>
+                <input class="form-control" id="lg-path" name="path" required placeholder="{{ roots[0] if roots else '/datos' }}/{{ group.slug }}">
+                <div class="form-text">{{ _('Inside %(roots)s.', roots=roots|join(', ')) }}</div>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label fw-semibold small" for="lg-name">{{ _('Name in ~/groups') }}</label>
+                <input class="form-control" id="lg-name" name="name" maxlength="40" placeholder="{{ group.slug }}">
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label fw-semibold small" for="lg-label">{{ _('What it holds') }}</label>
+                <input class="form-control" id="lg-label" name="label" maxlength="120">
+            </div>
+            <div class="col-12">
+                <span class="form-label fw-semibold small d-block">{{ _('Machines that have it') }}</span>
+                {% for name in names %}
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="nodes" value="{{ loop.index }}" id="lg-node-{{ loop.index }}">
+                    <label class="form-check-label" for="lg-node-{{ loop.index }}">{{ name }}</label>
+                </div>
+                {% endfor %}
+                <div class="form-text">{{ _('None ticked: every machine has it.') }}</div>
+            </div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">{{ _('Share') }}</button></div>
+        </form>
+    </details>
+    {% endif %}
+</section>

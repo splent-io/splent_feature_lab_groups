@@ -1,32 +1,19 @@
 # splent_feature_lab_groups
 
-The `lab_groups` feature of a [SPLENT](https://splent.io) product line.
+What a workgroup (splent_feature_workgroups) shares with its people's lab
+sessions (splent_feature_lab_sessions): folders of data, read only.
 
-A SPLENT feature is a Python package that a product composes with others:
-its models, routes, services, templates and hooks are registered when the
-product starts. What this feature provides and requires is listed in the
-`[tool.splent.contract]` section of `pyproject.toml`, which
-`splent feature:contract --write` keeps in sync with the source.
+On a group's page an administrator shares a folder: its path on the machines
+(inside `LAB_GROUPS_ROOTS`, default `/datos,/warehouse/datos`), the name it
+takes in `~/groups`, and which machines have it. Then:
 
-## Use it in a product
+- every session of someone in the group has it as `~/groups/<name>`, read
+  only, on a machine that has it;
+- their bookings go to a machine that has it when there is room
+  (reservations' `register_node_preference`);
+- the group's page says what the group shares.
 
-```bash
-splent feature:add splent_feature_lab_groups
-```
-
-## Develop
-
-```bash
-splent feature:test splent_feature_lab_groups
-splent feature:contract splent_feature_lab_groups
-```
-
-## Release
-
-```bash
-splent feature:release splent_feature_lab_groups --dry-run --bump patch
-splent feature:release splent_feature_lab_groups
-```
-
-The first command rehearses the release and changes nothing. The second
-publishes it to the git forge and to PyPI, and a PyPI version is permanent.
+Each machine's agent checks the path again against its own
+`SPARK_SESSIONS_SHARED_ROOTS` (in `/etc/spark-sessions.env`) and mounts
+nothing outside it: set it there (say `SPARK_SESSIONS_SHARED_ROOTS=/datos`)
+for the folders to appear.

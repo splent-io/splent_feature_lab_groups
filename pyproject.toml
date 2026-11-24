@@ -39,23 +39,35 @@ exclude = ["*.tests", "*.tests.*"]
 cli_version = "1.69.1"
 
 [tool.splent.contract]
-description = "lab_groups feature"
+description = "What a workgroup shares with its people's lab sessions: folders of data, read only in ~/groups, on the machines that have them"
+archetype = "full"
 
 [tool.splent.contract.provides]
-routes = ["/lab_groups"]
+routes     = ["/workgroups/<slug>/lab-folders", "/workgroups/<slug>/lab-folders/<int:folder_id>/delete"]
 blueprints = ["lab_groups_bp"]
-models = []
-commands = []
+models     = ["LabGroupFolder"]
+commands   = ["folders"]
+hooks      = []
+services   = ["LabGroupsService"]
+signals    = []
+translations = ["es"]
+docker     = []
+
+[tool.splent.contract.provides.commands_help]
+folders = { usage = "", help = "List the folders each workgroup shares with its sessions." }
 
 [tool.splent.contract.requires]
-features = []
-env_vars = []
+features = ["auth", "workgroups", "reservations", "lab_sessions"]
+features_optional = ["lab_storage"]
+env_vars = ["LAB_GROUPS_ROOTS"]
+signals  = []
 
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = ["LabGroupsService"]
+templates = ["lab_groups/_section.html"]
+models    = ["LabGroupFolder"]
+hooks     = []
+routes    = true
 
 [tool.splent.config]
+LAB_GROUPS_ROOTS = "/datos,/warehouse/datos"

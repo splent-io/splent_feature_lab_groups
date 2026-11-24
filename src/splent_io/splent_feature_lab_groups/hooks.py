@@ -1,27 +1,2 @@
-"""
-Template hooks for splent_feature_lab_groups.
-
-Register hooks here to inject HTML into the product's layout slots.
-Only register layout.scripts if this feature has compiled frontend assets.
-
-Examples:
-
-    from splent_framework.hooks.template_hooks import register_template_hook
-    from flask import render_template, url_for
-
-    # Inject a sidebar fragment
-    def my_sidebar():
-        return render_template("hooks/sidebar_items.html")
-
-    register_template_hook("layout.authenticated_sidebar", my_sidebar)
-
-    # Inject the compiled JS bundle (only if assets/dist/ exists)
-    def lab_groups_scripts():
-        return (
-            '<script src="'
-            + url_for("lab_groups.assets", subfolder="dist", filename="splent_feature_lab_groups.bundle.js")
-            + '"></script>'
-        )
-
-    register_template_hook("layout.scripts", lab_groups_scripts)
-"""
+"""lab_groups adds no template hook: its part of a group's page goes in
+through workgroups' register_group_section (see __init__.py)."""

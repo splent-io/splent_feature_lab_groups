@@ -1,25 +1,19 @@
-"""
-lab_groups feature configuration.
+"""lab_groups configuration.
 
-Reads this feature's environment variables into Flask app.config, which is
-what templates and services see.
-
-Every variable read here belongs under [tool.splent.config] in
-pyproject.toml as well, with the same default. That block is how a product
-learns the knob exists and what happens if it leaves it alone, and the two
-disagreeing means behaviour depends on whether product:env --merge has run.
-
-To regenerate from source code: splent feature:inject-config splent_feature_lab_groups
+LAB_GROUPS_ROOTS: the folders under which a group's data may be on the
+machines, comma separated. The portal refuses any other path; each
+machine's agent checks it again against its own SPARK_SESSIONS_SHARED_ROOTS
+and mounts nothing else.
 """
 
-# Used once the feature reads environment variables below.
-import os  # noqa: F401
+import os
 
 
 def inject_config(app):
     app.config.update(
         {
-            # Add your feature's env vars here, e.g.:
-            # "LAB_GROUPS_PATH": os.getenv("LAB_GROUPS_PATH", "lab_groups"),
+            "LAB_GROUPS_ROOTS": os.getenv(
+                "LAB_GROUPS_ROOTS", "/datos,/warehouse/datos"
+            ),
         }
     )

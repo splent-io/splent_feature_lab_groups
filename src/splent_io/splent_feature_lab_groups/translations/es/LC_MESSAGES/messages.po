@@ -1,0 +1,136 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-24 22:22+0000\n"
+"PO-Revision-Date: 2026-11-24 22:22+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: src/splent_io/splent_feature_lab_groups/routes.py:40
+#, python-format
+msgid "The group's sessions will have ~/groups/%(name)s."
+msgstr "Las sesiones del grupo tendrán ~/groups/%(name)s."
+
+#: src/splent_io/splent_feature_lab_groups/routes.py:56
+msgid "The folder is no longer shared."
+msgstr "La carpeta ya no se comparte."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:68
+msgid ""
+"The name in ~/groups takes lower case letters, digits, hyphens and "
+"underscores, 40 at most."
+msgstr ""
+"El nombre en ~/groups lleva minúsculas, números, guiones y guiones bajos,"
+" 40 como mucho."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:73
+#, python-format
+msgid "Another folder is called %(name)s already."
+msgstr "Ya hay otra carpeta llamada %(name)s."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:77
+msgid "Write the folder's full path on the machines."
+msgstr "Escribe la ruta completa de la carpeta en las máquinas."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:81
+#, python-format
+msgid "The folder has to be inside %(roots)s."
+msgstr "La carpeta tiene que estar dentro de %(roots)s."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:88
+msgid "That machine does not exist."
+msgstr "Esa máquina no existe."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:106
+msgid "That folder is not the group's."
+msgstr "Esa carpeta no es del grupo."
+
+#: src/splent_io/splent_feature_lab_groups/services.py:166
+msgid "every machine"
+msgstr "todas las máquinas"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:3
+msgid "Data in the sessions"
+msgstr "Datos en las sesiones"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:4
+msgid ""
+"Everyone in the group opens a session with these folders in ~/groups, "
+"read only. Their bookings go to a machine that has them when there is "
+"room."
+msgstr ""
+"Todo el grupo abre sus sesiones con estas carpetas en ~/groups, en solo "
+"lectura. Sus reservas van a una máquina que las tiene cuando hay sitio."
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:11
+#, python-format
+msgid "On %(where)s"
+msgstr "En %(where)s"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:11
+msgid "read only"
+msgstr "solo lectura"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:15
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:18
+msgid "Stop sharing"
+msgstr "Dejar de compartir"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:16
+#, python-format
+msgid ""
+"New sessions of the group will not have ~/groups/%(name)s. The files stay"
+" where they are."
+msgstr ""
+"Las sesiones nuevas del grupo no tendrán ~/groups/%(name)s. Los ficheros "
+"se quedan donde están."
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:25
+msgid "The group shares no folder yet."
+msgstr "El grupo todavía no comparte ninguna carpeta."
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:30
+msgid "Share a folder"
+msgstr "Compartir una carpeta"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:34
+msgid "Path on the machines"
+msgstr "Ruta en las máquinas"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:36
+#, python-format
+msgid "Inside %(roots)s."
+msgstr "Dentro de %(roots)s."
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:39
+msgid "Name in ~/groups"
+msgstr "Nombre en ~/groups"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:43
+msgid "What it holds"
+msgstr "Qué contiene"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:47
+msgid "Machines that have it"
+msgstr "Máquinas que la tienen"
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:54
+msgid "None ticked: every machine has it."
+msgstr "Sin marcar ninguna: la tienen todas."
+
+#: src/splent_io/splent_feature_lab_groups/templates/lab_groups/_section.html:56
+msgid "Share"
+msgstr "Compartir"
+
