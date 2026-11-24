@@ -1,6 +1,6 @@
 """lab_groups: what a workgroup shares with its people's lab sessions.
 
-A folder of data on the machines (say, /datos/cpath) that a group's
+A folder of data on the machines (say, /datos/my-team) that a group's
 sessions have read only as ~/groups/<name>, on the machines that have it,
 and that pulls their bookings to those machines when they fit. An
 administrator sets it up on the group's page. See services.py.

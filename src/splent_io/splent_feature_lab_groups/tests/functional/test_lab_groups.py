@@ -20,26 +20,26 @@ def _as(client, email):
     login(client, email, "test1234")
 
 
-def _cpath(client, people, *members):
-    """cpath, led by jorge@us.es, with ``members``; signed in as the boss."""
-    ids = people("jorge@us.es", *members, boss=BOSS)
+def _team(client, people, *members):
+    """team, led by lead@us.es, with ``members``; signed in as the boss."""
+    ids = people("lead@us.es", *members, boss=BOSS)
     _as(client, "boss@us.es")
     client.post(
         "/admin/workgroups",
         data={
-            "name": "Computational pathology",
-            "slug": "cpath",
-            "lead": "jorge@us.es",
+            "name": "Shared team",
+            "slug": "team",
+            "lead": "lead@us.es",
         },
     )
     for email in members:
-        client.post("/workgroups/cpath/members", data={"email": email})
+        client.post("/workgroups/team/members", data={"email": email})
     return ids
 
 
-def _share(client, path="/datos/cpath", name="", nodes=("1",), label="Slides"):
+def _share(client, path="/datos/team", name="", nodes=("1",), label="Notes"):
     return client.post(
-        "/workgroups/cpath/lab-folders",
+        "/workgroups/team/lab-folders",
         data={"path": path, "name": name, "label": label, "nodes": list(nodes)},
         follow_redirects=True,
     )
@@ -84,19 +84,19 @@ def _agent(client, node):
 
 
 def test_an_administrator_shares_a_folder_on_the_groups_page(test_client, people):
-    _cpath(test_client, people)
+    _team(test_client, people)
     html = _share(test_client).get_data(as_text=True)
-    assert "The group&#39;s sessions will have ~/groups/cpath." in html
-    assert _folders(test_client) == [("cpath", "/datos/cpath", "1", "Slides")]
-    assert "<code>~/groups/cpath</code> · Slides" in html
-    assert "On Spark 1" in html and "<code>/datos/cpath</code>" in html
+    assert "The group&#39;s sessions will have ~/groups/team." in html
+    assert _folders(test_client) == [("team", "/datos/team", "1", "Notes")]
+    assert "<code>~/groups/team</code> · Notes" in html
+    assert "On Spark 1" in html and "<code>/datos/team</code>" in html
 
 
 def test_every_machine_ticked_is_every_machine(test_client, people):
-    _cpath(test_client, people)
-    _share(test_client, path="/warehouse/datos/cpath/", nodes=("1", "2"))
-    assert _folders(test_client) == [("cpath", "/warehouse/datos/cpath", "", "Slides")]
-    html = test_client.get("/workgroups/cpath").get_data(as_text=True)
+    _team(test_client, people)
+    _share(test_client, path="/warehouse/datos/team/", nodes=("1", "2"))
+    assert _folders(test_client) == [("team", "/warehouse/datos/team", "", "Notes")]
+    html = test_client.get("/workgroups/team").get_data(as_text=True)
     assert "On every machine" in html
 
 
@@ -106,40 +106,40 @@ def test_every_machine_ticked_is_every_machine(test_client, people):
         ("/etc", "", ("1",), "has to be inside /datos, /warehouse/datos"),
         ("/datos", "", ("1",), "has to be inside"),
         ("/datos/../etc", "", ("1",), "full path"),
-        ("datos/cpath", "", ("1",), "full path"),
-        ("/datosx/cpath", "", ("1",), "has to be inside"),
-        ("/datos/cpath", "Bad Name", ("1",), "lower case letters"),
-        ("/datos/cpath", "", ("3",), "That machine does not exist."),
+        ("datos/team", "", ("1",), "full path"),
+        ("/datosx/team", "", ("1",), "has to be inside"),
+        ("/datos/team", "Bad Name", ("1",), "lower case letters"),
+        ("/datos/team", "", ("3",), "That machine does not exist."),
     ],
 )
 def test_what_cannot_be_shared_says_why(test_client, people, path, name, nodes, reason):
-    _cpath(test_client, people)
+    _team(test_client, people)
     html = _share(test_client, path=path, name=name, nodes=nodes).get_data(as_text=True)
     assert reason in html
     assert _folders(test_client) == []
 
 
 def test_two_folders_never_share_a_name(test_client, people):
-    _cpath(test_client, people)
+    _team(test_client, people)
     _share(test_client)
     html = _share(test_client, path="/datos/other").get_data(as_text=True)
-    assert "Another folder is called cpath already." in html
-    _share(test_client, path="/datos/other", name="cpath-extra")
-    assert [f[0] for f in _folders(test_client)] == ["cpath", "cpath-extra"]
+    assert "Another folder is called team already." in html
+    _share(test_client, path="/datos/other", name="team-extra")
+    assert [f[0] for f in _folders(test_client)] == ["team", "team-extra"]
 
 
 def test_only_administrators_share_or_stop_sharing(test_client, people):
-    _cpath(test_client, people, "ada@us.es")
+    _team(test_client, people, "ada@us.es")
     _share(test_client)
     folder = _folders(test_client)
-    for who in ("jorge@us.es", "ada@us.es"):  # the lead is not enough
+    for who in ("lead@us.es", "ada@us.es"):  # the lead is not enough
         _as(test_client, who)
         assert _share(test_client, path="/datos/x", name="x").status_code in (200, 403)
         assert _folders(test_client) == folder
         with test_client.application.app_context():
             fid = LabGroupFolder.query.first().id
         assert test_client.post(
-            f"/workgroups/cpath/lab-folders/{fid}/delete"
+            f"/workgroups/team/lab-folders/{fid}/delete"
         ).status_code in (
             302,
             403,
@@ -148,20 +148,20 @@ def test_only_administrators_share_or_stop_sharing(test_client, people):
 
 
 def test_the_people_see_what_the_group_shares_without_the_path(test_client, people):
-    _cpath(test_client, people, "ada@us.es")
+    _team(test_client, people, "ada@us.es")
     _share(test_client)
     _as(test_client, "ada@us.es")
-    html = test_client.get("/workgroups/cpath").get_data(as_text=True)
-    assert "Data in the sessions" in html and "<code>~/groups/cpath</code>" in html
-    assert "/datos/cpath" not in html and "Share a folder" not in html
+    html = test_client.get("/workgroups/team").get_data(as_text=True)
+    assert "Data in the sessions" in html and "<code>~/groups/team</code>" in html
+    assert "/datos/team" not in html and "Share a folder" not in html
 
 
 def test_stopping_sharing_takes_it_away(test_client, people):
-    _cpath(test_client, people)
+    _team(test_client, people)
     _share(test_client)
     with test_client.application.app_context():
         fid = LabGroupFolder.query.first().id
-    test_client.post(f"/workgroups/cpath/lab-folders/{fid}/delete")
+    test_client.post(f"/workgroups/team/lab-folders/{fid}/delete")
     assert _folders(test_client) == []
 
 
@@ -171,7 +171,7 @@ def test_stopping_sharing_takes_it_away(test_client, people):
 def test_a_session_of_the_group_mounts_its_folder_on_a_machine_that_has_it(
     test_client, people
 ):
-    ids = _cpath(test_client, people, "ada@us.es")
+    ids = _team(test_client, people, "ada@us.es")
     people("eve@us.es")
     _share(test_client, nodes=("1",))
     ada_here = _booking_on(test_client, ids["ada@us.es"], nodes="1")
@@ -179,12 +179,12 @@ def test_a_session_of_the_group_mounts_its_folder_on_a_machine_that_has_it(
     eve = _booking_on(test_client, _id(test_client, "eve@us.es"))
     one = {s["id"]: s for s in _agent(test_client, 1)["sessions"]}
     two = {s["id"]: s for s in _agent(test_client, 2)["sessions"]}
-    assert one[ada_here]["shared"] == [{"name": "cpath", "path": "/datos/cpath"}]
+    assert one[ada_here]["shared"] == [{"name": "team", "path": "/datos/team"}]
     assert one[eve]["shared"] == []  # not in the group
     assert two[ada_there]["shared"] == []  # Spark 2 does not have it
     _as(test_client, "ada@us.es")
     html = test_client.get(f"/sessions/{ada_here}").get_data(as_text=True)
-    assert "<code>~/groups/cpath</code> Computational pathology: Slides" in html
+    assert "<code>~/groups/team</code> Shared team: Notes" in html
 
 
 def _id(client, email):
@@ -197,7 +197,7 @@ def _id(client, email):
 def test_a_folder_moved_out_of_the_roots_is_not_mounted(
     test_client, people, test_app, monkeypatch
 ):
-    ids = _cpath(test_client, people, "ada@us.es")
+    ids = _team(test_client, people, "ada@us.es")
     _share(test_client)
     monkeypatch.setitem(test_app.config, "LAB_GROUPS_ROOTS", "/warehouse/datos")
     rid = _booking_on(test_client, ids["ada@us.es"], nodes="1")
@@ -206,7 +206,7 @@ def test_a_folder_moved_out_of_the_roots_is_not_mounted(
 
 
 def test_the_groups_bookings_go_where_the_data_is(test_client, people):
-    _cpath(test_client, people, "ada@us.es")
+    _team(test_client, people, "ada@us.es")
     people("eve@us.es")
     _share(test_client, nodes=("2",))
     start = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT10:00")
