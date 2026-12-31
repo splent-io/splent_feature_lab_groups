@@ -6,9 +6,9 @@ import click
 @click.command("folders")
 def folders():
     """List the folders each workgroup shares with its sessions."""
-    from splent_io.splent_feature_lab_groups.models import LabGroupFolder
+    from splent_io.splent_feature_lab_groups.services import LabGroupsService
 
-    rows = LabGroupFolder.query.order_by(LabGroupFolder.name).all()
+    rows = LabGroupsService().every_folder()
     if not rows:
         click.echo("  No group shares a folder.")
         return

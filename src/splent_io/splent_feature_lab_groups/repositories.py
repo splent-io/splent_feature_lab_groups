@@ -16,5 +16,8 @@ class LabGroupFolderRepository(BaseRepository):
             .all()
         )
 
+    def in_name_order(self):
+        return self.model.query.order_by(self.model.name).all()
+
     def by_name(self, name):
         return self.model.query.filter_by(name=name).first()

@@ -10,15 +10,14 @@ machines (under LAB_GROUPS_ROOTS) and which machines have it. Then:
 - their bookings go to a machine that has it when they fit (reservations'
   register_node_preference);
 - the group's page says what the group shares (workgroups'
-  register_group_section).
+  register_group_section; see hooks.py).
 """
 
 import posixpath
 import re
 
-from flask import current_app, render_template
+from flask import current_app
 from flask_babel import gettext as _
-from markupsafe import Markup
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
 
@@ -56,6 +55,9 @@ class LabGroupsService(BaseService):
 
     def folders_of(self, group):
         return self.repository.of_groups([group.id])
+
+    def every_folder(self):
+        return self.repository.in_name_order()
 
     def add_folder(self, group, name, path, label="", nodes=()):
         """Share ``path`` with ``group`` as ~/groups/<name>. Returns
@@ -102,7 +104,7 @@ class LabGroupsService(BaseService):
         return folder, []
 
     def remove_folder(self, group, folder_id):
-        folder = db.session.get(LabGroupFolder, folder_id)
+        folder = self.repository.get_by_id(folder_id)
         if folder is None or folder.workgroup_id != group.id:
             return [_("That folder is not the group's.")]
         db.session.delete(folder)
@@ -142,31 +144,3 @@ class LabGroupsService(BaseService):
         for f in self.folders_for(user):
             out |= set(f.node_list)
         return out
-
-
-def group_section(group, viewer):
-    """For workgroups: what the group shares with its sessions."""
-    from flask_login import current_user
-
-    from splent_io.splent_feature_lab_groups.forms import ActionForm
-    from splent_io.splent_feature_workgroups.services import is_admin
-
-    folders = LabGroupsService().folders_of(group)
-    admin = is_admin(viewer)
-    if not folders and not admin:
-        return None
-    names = _node_names()
-    html = render_template(
-        "lab_groups/_section.html",
-        group=group,
-        folders=folders,
-        admin=admin,
-        names=names,
-        roots=roots(),
-        action_form=ActionForm(),
-        viewer=viewer or current_user,
-        where=lambda f: ", ".join(names[n - 1] for n in f.node_list if n <= len(names))
-        or _("every machine"),
-    )
-    # A template's output is safe HTML; said so, the group's page shows it.
-    return Markup(html)
